@@ -13,12 +13,14 @@ import './styles/experience.css'
 import './styles/palenca.css'
 import './styles/ds.css'
 import './styles/brand-chat.css'
+import './styles/construction.css'
 import { typewriter } from './scripts/typewriter'
 import { activeLinks } from './scripts/active-tag'
 import { reveal } from './scripts/reveal'
 import { reel } from './scripts/reel'
 import { videos } from './scripts/videos'
 import { ds } from './scripts/ds'
+import { gradient } from './scripts/gradient'
 
 // Avisa al script del <head> que el JS cargó (si no, se quitan las animaciones y todo queda visible).
 document.documentElement.dataset.app = 'on'
@@ -32,3 +34,5 @@ reveal()
 reel()
 videos()
 ds()
+const grad = document.querySelector<HTMLCanvasElement>('[data-gradient]')
+if (grad) gradient(grad)

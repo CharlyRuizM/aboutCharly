@@ -9,6 +9,8 @@ import { renderFooter } from './components/footer'
 import { renderExperience } from './sections/experience'
 import { renderPalenca } from './sections/palenca'
 import { profile } from './data/profile'
+import { UNDER_CONSTRUCTION } from './data/site'
+import { renderConstruction } from './sections/construction'
 
 const shell = (root: string, main: string, footer = true, cv?: string) => `
   <a class="skip-link" href="#main">Ir al contenido</a>
@@ -22,6 +24,8 @@ const shell = (root: string, main: string, footer = true, cv?: string) => `
 export function renderPage(path = '/', { draft = false } = {}): string {
   // /palenca/ trae su propio bloque de contacto, así que va sin footer.
   if (/^\/palenca\//.test(path)) return shell('../', renderPalenca('../'), false, profile.cvGrowth)
+  // Sitio en construcción: la home y los casos muestran solo la página temporal.
+  if (UNDER_CONSTRUCTION) return `<main id="main">${renderConstruction(path.match(/\/casos\//) ? '../../' : './')}</main>`
   const slug = path.match(/\/casos\/([^/]+)/)?.[1]
   const study = slug && cases.find(c => c.id === slug && c.story && c.status !== 'wip')
   if (slug && !study) throw new Error(`No hay caso con página para "${slug}"`)
