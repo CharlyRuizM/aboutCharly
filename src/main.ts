@@ -21,6 +21,7 @@ import { reel } from './scripts/reel'
 import { videos } from './scripts/videos'
 import { ds } from './scripts/ds'
 import { gradient } from './scripts/gradient'
+import { quetzalRun } from './scripts/quetzal-run'
 
 // Avisa al script del <head> que el JS cargó (si no, se quitan las animaciones y todo queda visible).
 document.documentElement.dataset.app = 'on'
@@ -36,3 +37,5 @@ videos()
 ds()
 const grad = document.querySelector<HTMLCanvasElement>('[data-gradient]')
 if (grad) gradient(grad)
+const game = document.querySelector<HTMLElement>('[data-quetzal]')
+if (game) quetzalRun(game)

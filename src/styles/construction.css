@@ -38,3 +38,17 @@
 @keyframes uc-in { from { opacity: 0; transform: translateY(16px); } }
 /* La página temporal no lleva el ancho máximo del sitio */
 #app:has(.uc) { max-width: none; }
+
+/* ---------- Quetzal Run ---------- */
+.qr { display: none; margin-top: clamp(16px, 3vw, 32px); padding: 14px; border-radius: 18px; background: rgb(10 11 23 / .55); border: 1px solid rgb(255 255 255 / .18); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); max-width: 760px; }
+.js .qr { display: grid; gap: 10px; }
+.qr-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.qr-title { margin: 0; font: 500 12px/1.2 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: rgb(255 255 255 / .75); }
+.qr-title b { color: #fff; font-weight: 600; }
+.qr-score { margin: 0; font: 700 14px/1 var(--font-dot); letter-spacing: .06em; color: #ffd36b; white-space: pre; }
+.qr-canvas { display: block; width: 100%; height: auto; aspect-ratio: 640 / 200; image-rendering: pixelated; border-radius: 10px; cursor: pointer; touch-action: manipulation; background: linear-gradient(#141433, #1d1a45); }
+.qr-msg { margin: 0; font: 12px/1.4 var(--font-mono); color: rgb(255 255 255 / .7); }
+.qr-pad { display: none; gap: 8px; }
+.qr-pad button { flex: 1; padding: 14px; border-radius: 12px; border: 1px solid rgb(255 255 255 / .3); background: rgb(255 255 255 / .12); color: #fff; font: 500 14px/1 var(--font-mono); touch-action: none; user-select: none; -webkit-user-select: none; }
+.qr-pad button:active { background: #fff; color: #0a0b17; }
+@media (hover: none) and (pointer: coarse) { .qr-pad { display: flex; } }
