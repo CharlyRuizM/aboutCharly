@@ -6,6 +6,7 @@ type Sprite = string[]
 const PAL: Record<string, string> = {
   G: '#2fbf71', D: '#167848', Y: '#f5c542', R: '#e6394a', T: '#26c6da', K: '#111111', W: '#ffffff',
   O: '#ff8c28', B: '#2a2a36', S: '#c9cbe0', P: '#8d8fa8', L: '#ffb15c',
+  N: '#8b5a2b', M: '#c98a4b', F: '#ff4fa3', V: '#8f6bff',
 }
 const RUN_A: Sprite = [
   '...............TTRR.....', '..............TRRTT.....', '.............TRGGGG.....', '............RGGGGKGGG...',
@@ -30,12 +31,21 @@ const SHOE: Sprite = ['WW......', 'WWW.....', 'WRRWWWW.', 'WWWWWWWW', 'SSSSSSSS'
 const PIGEON_A: Sprite = ['....PP.......', '...PSSP......', 'KSSSSSSSSPP..', '.SSSSSSSSSSL.', '...PP........']
 const PIGEON_B: Sprite = ['.............', '...........', 'KSSSSSSSSPP..', '.SSSSSSSSSSL.', '..PSSSP......', '...PSP.......']
 
+// Perrito callejero (corre hacia ti) y piñata de estrella colgada
+const DOG_A: Sprite = ['..MM............', '.MNNM...........', 'KNKNN...........', '.NNNNNNNNNNNNN.M', '..NNNNNNNNNNNNM.', '..NMMMMMMMMMNN..', '..NN......NN....', '.N..N....N..N...', 'N....N..N....N..']
+const DOG_B: Sprite = [...DOG_A.slice(0, 6), '..NN......NN....', '...NN......NN...', '...N.N.....N.N..']
+const PINATA: Sprite = [
+  '.......O.......', '......OOO......', '......RRR......', '.T....YYY....F.', '.TT..YYYYY..FF.', '..TTYYYYYYYFF..',
+  '...YYYYYYYYY...', '..GGYYYYYYYVV..', '.GG..YYYYY..VV.', '.G....RRR....V.', '......OOO......', '.......O.......',
+]
+
 const W = 640, H = 200, GROUND = 168, PX = 3
-type Kind = 'bache' | 'cono' | 'tope' | 'tenis' | 'paloma'
+type Kind = 'bache' | 'cono' | 'tope' | 'tenis' | 'paloma' | 'perro' | 'pinata'
 type Ob = { kind: Kind; x: number; y: number; w: number; h: number; frame: number }
 const LOSE: Record<Kind, string> = {
   bache: 'Te comió un bache.', cono: 'Le diste al cono.', tope: 'El tope ganó.',
   tenis: 'Te enredaste en los tenis colgados.', paloma: 'Choque con paloma.',
+  perro: 'El perrito callejero ganó la carrera.', pinata: 'Te pegó la piñata. ¡Dale, dale, dale!',
 }
 
 export function quetzalRun(root: HTMLElement) {
@@ -98,6 +108,12 @@ export function quetzalRun(root: HTMLElement) {
       ctx.fillStyle = '#0b0b10'; ctx.fillRect(0, o.y - 46, W, 2) // cable de luz
       ctx.fillStyle = '#e8e9ff'; ctx.fillRect(o.x + 8, o.y - 44, 2, 30); ctx.fillRect(o.x + 32, o.y - 44, 2, 24)
       draw(SHOE, o.x, o.y - 15); draw(SHOE, o.x + 24, o.y - 21)
+    } else if (o.kind === 'perro') draw(o.frame ? DOG_B : DOG_A, o.x, GROUND - spH(DOG_A))
+    else if (o.kind === 'pinata') {
+      const sway = Math.round(Math.sin(t / 10) * 4)
+      ctx.fillStyle = '#0b0b10'; ctx.fillRect(0, 18, W, 2) // lazo de lado a lado
+      ctx.fillStyle = '#e8e9ff'; ctx.fillRect(o.x + 21 + sway / 2, 20, 2, o.y - 20)
+      draw(PINATA, o.x + sway, o.y)
     } else draw(o.frame ? PIGEON_B : PIGEON_A, o.x, o.y)
   }
 
@@ -105,13 +121,15 @@ export function quetzalRun(root: HTMLElement) {
   const PX0 = 50
 
   const add = () => {
-    const r = Math.random(), late = score > 250
+    const r = Math.random(), late = score > 250, g = Math.random()
     let o: Ob
-    if (late && r < 0.18) o = { kind: 'tenis', x: W, y: GROUND - 30, w: 48, h: 18, frame: 0 }
-    else if (late && r < 0.34) o = { kind: 'paloma', x: W, y: GROUND - (Math.random() < 0.6 ? 44 : 84), w: 39, h: 18, frame: 0 }
-    else if (r < 0.55) o = { kind: 'bache', x: W, y: GROUND, w: 30 + Math.floor(Math.random() * 22), h: 6, frame: 0 }
-    else if (r < 0.8) o = { kind: 'cono', x: W, y: GROUND - 30, w: 27, h: 30, frame: 0 }
-    else o = { kind: 'tope', x: W, y: GROUND - 10, w: 40, h: 10, frame: 0 }
+    if (late && r < 0.12) o = { kind: 'tenis', x: W, y: GROUND - 30, w: 48, h: 18, frame: 0 }
+    else if (late && r < 0.24) o = { kind: 'paloma', x: W, y: GROUND - (Math.random() < 0.6 ? 44 : 84), w: 39, h: 18, frame: 0 }
+    else if (late && r < 0.36) o = { kind: 'pinata', x: W, y: GROUND - 36 - spH(PINATA), w: 45, h: spH(PINATA), frame: 0 }
+    else if (g < 0.32) o = { kind: 'bache', x: W, y: GROUND, w: 30 + Math.floor(Math.random() * 22), h: 6, frame: 0 }
+    else if (g < 0.56) o = { kind: 'cono', x: W, y: GROUND - 30, w: 27, h: 30, frame: 0 }
+    else if (g < 0.76 || score < 80) o = { kind: 'tope', x: W, y: GROUND - 10, w: 40, h: 10, frame: 0 }
+    else o = { kind: 'perro', x: W, y: GROUND - spH(DOG_A), w: spW(DOG_A), h: spH(DOG_A), frame: 0 }
     obs.push(o)
     spawn = Math.max(38, 90 - speed * 4) + Math.floor(Math.random() * 50)
   }
@@ -120,7 +138,8 @@ export function quetzalRun(root: HTMLElement) {
     const sp = player(), pw = spW(sp), ph = spH(sp)
     const px = PX0 + 6, py = GROUND - ph - y + 4, pw2 = pw - 12, ph2 = ph - 6
     let ox = o.x + 3, oy = o.y, ow = o.w - 6, oh = o.h
-    if (o.kind === 'bache') { oy = GROUND - 2; oh = 4; if (y > 0) return false }
+    // Bache: si estás en el piso y el cuerpo pasa sobre el hoyo, caes
+    if (o.kind === 'bache') return y === 0 && px + 14 < o.x + o.w - 8 && px + pw2 - 14 > o.x + 8
     if (o.kind === 'tenis') { oy = o.y - 21; oh = 21 }
     return px < ox + ow && px + pw2 > ox && py < oy + oh && py + ph2 > oy
   }
@@ -132,7 +151,10 @@ export function quetzalRun(root: HTMLElement) {
       farX += speed * 0.15 * dt; nearX += speed * 0.4 * dt
       vy -= (duck ? 1.4 : 0.62) * dt; y = Math.max(0, y + vy * dt); if (y === 0) vy = 0
       if ((spawn -= dt) <= 0) add()
-      obs.forEach(o => { o.x -= (o.kind === 'paloma' ? speed + 1.5 : speed) * dt; if (o.kind === 'paloma' && Math.floor(t / 8) % 2 !== o.frame) o.frame ^= 1 })
+      obs.forEach(o => {
+        o.x -= (o.kind === 'paloma' ? speed + 1.5 : o.kind === 'perro' ? speed + 1 : speed) * dt
+        if ((o.kind === 'paloma' || o.kind === 'perro') && Math.floor(t / (o.kind === 'perro' ? 5 : 8)) % 2 !== o.frame) o.frame ^= 1
+      })
       obs = obs.filter(o => o.x + o.w > -60)
       const hit = obs.find(hits)
       if (hit) end(hit.kind)
